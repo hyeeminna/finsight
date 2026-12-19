@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+/.agents/mcp_config.json
+
+# Exclude local CSV and agent MCP config
+finsight_companies.csv
+.env*.rtf
+.agents/mcp_config.json

@@ -1,0 +1,626 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIN:SIGHT — AI 기반 국내 상장기업 재무분석 및 기업가치 평가 (시안 C)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EEF0FF',
+        'on-primary-soft': '#002A78',
+        'secondary': '#0F172A',
+        'on-secondary': '#FFFFFF',
+        'emerald': '#10B981',
+        'on-emerald': '#0F172A',
+        'emerald-soft': '#ECFDF5',
+        'on-emerald-soft': '#065F46',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F172A',
+        'surface-section': '#F8FAFC',
+        'on-surface-section': '#0F172A',
+        'surface-muted': '#F1F5F9',
+        'on-surface-muted': '#475569',
+        'on-surface-subtle': '#64748B',
+        'outline': '#E2E8F0',
+        'outline-strong': '#CBD5E1',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-soft': '#FEF2F2',
+        'on-error-soft': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-md': '72px',
+        'section-lg': '96px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Noto Sans KR"', 'sans-serif'],
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'metric': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['52px', { lineHeight: '64px', letterSpacing: '-1px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['36px', { lineHeight: '46px', letterSpacing: '-0.7px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['28px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '-0.1px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'metric-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'metric-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.3px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '200ms',
+        'accordion-toggle': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+        'accordion-toggle': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+        'accordion-toggle': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1. Header -->
+    <header class="sticky top-0 z-50 bg-surface border-b border-outline">
+      <div class="max-w-[1200px] mx-auto px-page-margin h-16 flex items-center justify-between gap-gutter-md">
+        <a href="#" class="flex items-center gap-2 shrink-0" aria-label="FIN:SIGHT 홈">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="7" fill="#0F172A"></rect>
+            <path d="M6.5 19.5L11 14L15 16L21.5 8.5" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M17.5 8.5H21.5V12.5" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span class="font-metric text-title-md tracking-tight">
+            <span class="text-secondary">FIN:</span><span class="text-primary">SIGHT</span>
+          </span>
+        </a>
+
+        <nav class="hidden lg:flex items-center gap-gutter-lg" aria-label="주요 메뉴">
+          <a href="#preview" class="font-label text-label-md text-on-surface-muted hover:text-primary transition-colors duration-state-change">기업분석</a>
+          <a href="#features" class="font-label text-label-md text-on-surface-muted hover:text-primary transition-colors duration-state-change">기업 스크리너</a>
+          <a href="#compare" class="font-label text-label-md text-on-surface-muted hover:text-primary transition-colors duration-state-change">기업 비교</a>
+          <a href="#modeling" class="font-label text-label-md text-on-surface-muted hover:text-primary transition-colors duration-state-change">기업가치 평가</a>
+          <a href="#ai-analyst" class="font-label text-label-md text-on-surface-muted hover:text-primary transition-colors duration-state-change">AI 애널리스트</a>
+          <a href="#features" class="font-label text-label-md text-on-surface-muted hover:text-primary transition-colors duration-state-change">MY 리서치</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-2 px-gutter-md py-2 rounded-md bg-surface text-on-surface border border-outline font-label text-label-md hover:bg-surface-section transition-colors duration-state-change">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"></path>
+              <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.73-2.49 1.16-4.22 1.16-3.25 0-6-2.19-6.98-5.14H1.02v3.14C3.05 21.2 7.24 24 12 24Z"></path>
+              <path fill="#FBBC05" d="M5.02 14.01c-.25-.73-.39-1.51-.39-2.31s.14-1.58.39-2.31V6.25H1.02A11.98 11.98 0 0 0 0 11.7c0 1.93.46 3.76 1.02 5.45l4-3.14Z"></path>
+              <path fill="#EA4335" d="M12 4.75c1.8 0 3.41.62 4.68 1.83l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.02 6.85l4 3.14c.98-2.95 3.73-5.24 6.98-5.24Z"></path>
+            </svg>
+            <span data-design-text-token="label-md">Google 로그인</span>
+          </button>
+          <button type="button" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-md border border-outline text-on-surface" aria-label="메뉴 열기">
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- 2. Hero Section (Hybrid: Alpha Spread Search + Fiscal.ai Polish) -->
+      <section class="relative bg-gradient-to-b from-primary-soft/50 via-surface to-surface pt-section-md pb-section-md lg:pt-section-lg lg:pb-section-md overflow-hidden">
+        <!-- Subtle chart line graphic -->
+        <div class="pointer-events-none absolute inset-x-0 top-24 h-72 opacity-30" aria-hidden="true">
+          <svg class="w-full h-full" viewBox="0 0 1440 280" fill="none" preserveAspectRatio="none">
+            <path d="M0 230 L180 210 L320 225 L480 170 L640 185 L820 120 L980 135 L1180 75 L1440 40" stroke="#2563EB" stroke-opacity="0.2" stroke-width="2" stroke-dasharray="6 4"></path>
+          </svg>
+        </div>
+
+        <div class="relative max-w-[1200px] mx-auto px-page-margin flex flex-col items-center text-center">
+          <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-soft text-on-primary-soft border border-primary/20 shadow-sm font-label text-label-sm mb-gutter-lg">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-sm">AI-Powered Financial Research</span>
+          </span>
+
+          <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance max-w-3xl mb-gutter-md">
+            숫자를 넘어,<br>
+            <span class="text-primary">기업의 가치</span>를 읽다.
+          </h1>
+
+          <p class="font-body text-body-lg text-on-surface-muted text-pretty max-w-xl mb-gutter-xl">
+            복잡한 재무제표부터 미래 실적 추정까지,<br class="hidden sm:inline"> AI와 함께하는 스마트한 기업분석
+          </p>
+
+          <!-- Search Bar (680px x 64px) -->
+          <div class="w-full max-w-[680px] mb-gutter-md">
+            <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" onsubmit="event.preventDefault(); document.getElementById(&#39;preview&#39;).scrollIntoView({behavior:&#39;smooth&#39;});" class="flex items-center w-full min-h-[64px] pl-gutter-lg pr-2 py-2 rounded-lg bg-surface border border-outline-strong shadow-lg focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-primary text-headline-sm mr-3 shrink-0" aria-hidden="true">search</span>
+              <input id="hero-search-c" type="search" aria-label="기업명 또는 종목코드를 검색하세요" placeholder="기업명 또는 종목코드를 검색하세요" class="flex-1 min-w-0 bg-transparent border-0 p-0 font-body text-body-md text-on-surface placeholder:text-on-surface-subtle focus:ring-0 focus:outline-none">
+              <button type="submit" class="inline-flex items-center justify-center px-gutter-lg h-12 rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors duration-state-change shrink-0">
+                <span data-design-text-token="label-lg">기업분석</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-gutter-sm mb-section-sm">
+            <span class="font-body text-body-sm text-on-surface-subtle">인기 검색</span>
+            <button type="button" onclick="document.getElementById(&#39;hero-search-c&#39;).value=&#39;삼성전자 (005930)&#39;" class="px-3.5 py-1.5 rounded-full bg-surface border border-outline shadow-sm font-label text-label-md text-on-surface hover:border-primary hover:text-primary transition-colors">삼성전자</button>
+            <button type="button" onclick="document.getElementById(&#39;hero-search-c&#39;).value=&#39;SK하이닉스 (000660)&#39;" class="px-3.5 py-1.5 rounded-full bg-surface border border-outline shadow-sm font-label text-label-md text-on-surface hover:border-primary hover:text-primary transition-colors">SK하이닉스</button>
+            <button type="button" onclick="document.getElementById(&#39;hero-search-c&#39;).value=&#39;NAVER (035420)&#39;" class="px-3.5 py-1.5 rounded-full bg-surface border border-outline shadow-sm font-label text-label-md text-on-surface hover:border-primary hover:text-primary transition-colors">NAVER</button>
+            <button type="button" onclick="document.getElementById(&#39;hero-search-c&#39;).value=&#39;카카오 (035720)&#39;" class="px-3.5 py-1.5 rounded-full bg-surface border border-outline shadow-sm font-label text-label-md text-on-surface hover:border-primary hover:text-primary transition-colors">카카오</button>
+            <button type="button" onclick="document.getElementById(&#39;hero-search-c&#39;).value=&#39;현대자동차 (005380)&#39;" class="px-3.5 py-1.5 rounded-full bg-surface border border-outline shadow-sm font-label text-label-md text-on-surface hover:border-primary hover:text-primary transition-colors">현대자동차</button>
+          </div>
+
+          <!-- 3. 기업분석 미리보기 영역 (Elevated Premium Fintech Card) -->
+          <div id="preview" class="w-full text-left rounded-xl bg-surface border border-outline shadow-xl p-gutter-lg lg:p-gutter-xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pb-gutter-lg border-b border-outline">
+              <div class="flex items-center gap-gutter-md">
+                <div class="w-12 h-12 rounded-lg bg-secondary text-on-secondary flex items-center justify-center font-metric text-title-md">
+                  S
+                </div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="font-headline text-headline-sm text-on-surface">삼성전자</h2>
+                    <span class="font-metric text-body-md text-on-surface-muted tabular-nums">005930</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-primary-soft text-on-primary-soft font-label text-label-sm">KOSPI</span>
+                  </div>
+                  <p class="font-body text-body-sm text-on-surface-subtle mt-0.5">재무정보 기준일: 2024.12.31 · OpenDART 공시 (예시 데이터)</p>
+                </div>
+              </div>
+              <button type="button" aria-label="관심 기업 등록" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-surface-section border border-outline text-on-surface hover:border-primary hover:text-primary transition-colors">
+                <span class="material-symbols-outlined text-title-md">bookmark_border</span>
+                <span class="font-label text-label-md">관심 기업</span>
+              </button>
+            </div>
+
+            <!-- 5 KPI Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-gutter-md py-gutter-lg">
+              <div class="p-gutter-md rounded-lg bg-surface-section border border-outline">
+                <span class="font-body text-body-sm text-on-surface-muted">매출액</span>
+                <p class="font-metric text-metric-lg text-on-surface tabular-nums mt-1">300.9조</p>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-soft text-on-emerald-soft font-label text-label-sm tabular-nums">+16.2%</span>
+              </div>
+              <div class="p-gutter-md rounded-lg bg-surface-section border border-outline">
+                <span class="font-body text-body-sm text-on-surface-muted">영업이익</span>
+                <p class="font-metric text-metric-lg text-on-surface tabular-nums mt-1">32.7조</p>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-soft text-on-emerald-soft font-label text-label-sm tabular-nums">+398.3%</span>
+              </div>
+              <div class="p-gutter-md rounded-lg bg-surface-section border border-outline">
+                <span class="font-body text-body-sm text-on-surface-muted">영업이익률</span>
+                <p class="font-metric text-metric-lg text-on-surface tabular-nums mt-1">10.9%</p>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-soft text-on-emerald-soft font-label text-label-sm tabular-nums">+8.4%p</span>
+              </div>
+              <div class="p-gutter-md rounded-lg bg-surface-section border border-outline">
+                <span class="font-body text-body-sm text-on-surface-muted">ROE</span>
+                <p class="font-metric text-metric-lg text-on-surface tabular-nums mt-1">9.1%</p>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-soft text-on-emerald-soft font-label text-label-sm tabular-nums">+4.9%p</span>
+              </div>
+              <div class="col-span-2 sm:col-span-1 p-gutter-md rounded-lg bg-surface-section border border-outline">
+                <span class="font-body text-body-sm text-on-surface-muted">부채비율</span>
+                <p class="font-metric text-metric-lg text-on-surface tabular-nums mt-1">26.8%</p>
+                <span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-surface-muted text-on-surface-muted font-label text-label-sm">안정적</span>
+              </div>
+            </div>
+
+            <!-- Chart + AI Card -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+              <div class="lg:col-span-7 p-gutter-lg rounded-lg border border-outline bg-surface flex flex-col justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-gutter-md">
+                  <div>
+                    <h3 class="font-title text-title-md text-on-surface">매출액 및 영업이익 복합 차트</h3>
+                    <p class="font-body text-body-sm text-on-surface-subtle">실제(A) vs 추정(E) · 단위: 조 원 (예시)</p>
+                  </div>
+                  <div class="flex items-center gap-gutter-md font-label text-label-sm text-on-surface-muted">
+                    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-primary inline-block"></span>매출액</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-emerald inline-block"></span>영업이익</span>
+                  </div>
+                </div>
+                <svg viewBox="0 0 560 220" class="w-full h-auto" role="img" aria-label="삼성전자 매출액 및 영업이익 추이 차트">
+                  <line x1="40" y1="30" x2="540" y2="30" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+                  <line x1="40" y1="80" x2="540" y2="80" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+                  <line x1="40" y1="130" x2="540" y2="130" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+                  <line x1="40" y1="180" x2="540" y2="180" stroke="#CBD5E1"></line>
+                  <rect x="345" y="18" width="195" height="162" fill="#EEF0FF" fill-opacity="0.45" rx="6"></rect>
+                  <line x1="345" y1="18" x2="345" y2="180" stroke="#2563EB" stroke-opacity="0.35" stroke-dasharray="4 3"></line>
+                  <text x="442" y="34" text-anchor="middle" fill="#2563EB" font-size="11" font-weight="600" font-family="Inter, sans-serif">AI 추정 구간 (E)</text>
+                  <rect x="75" y="79" width="42" height="101" rx="6" fill="#2563EB" fill-opacity="0.8"></rect>
+                  <rect x="175" y="101" width="42" height="79" rx="6" fill="#2563EB" fill-opacity="0.8"></rect>
+                  <rect x="275" y="79" width="42" height="101" rx="6" fill="#2563EB"></rect>
+                  <rect x="375" y="64" width="42" height="116" rx="6" fill="#2563EB" fill-opacity="0.35" stroke="#2563EB" stroke-dasharray="3 2"></rect>
+                  <rect x="475" y="52" width="42" height="128" rx="6" fill="#2563EB" fill-opacity="0.35" stroke="#2563EB" stroke-dasharray="3 2"></rect>
+                  <polyline points="96,138 196,168 296,145" fill="none" stroke="#10B981" stroke-width="2.5"></polyline>
+                  <polyline points="296,145 396,132 496,118" fill="none" stroke="#10B981" stroke-width="2.5" stroke-dasharray="5 4"></polyline>
+                  <circle cx="96" cy="138" r="4" fill="#10B981" stroke="#FFFFFF" stroke-width="1.5"></circle>
+                  <circle cx="196" cy="168" r="4" fill="#10B981" stroke="#FFFFFF" stroke-width="1.5"></circle>
+                  <circle cx="296" cy="145" r="4.5" fill="#10B981" stroke="#FFFFFF" stroke-width="1.5"></circle>
+                  <circle cx="396" cy="132" r="4" fill="#FFFFFF" stroke="#10B981" stroke-width="2"></circle>
+                  <circle cx="496" cy="118" r="4" fill="#FFFFFF" stroke="#10B981" stroke-width="2"></circle>
+                  <text x="96" y="202" text-anchor="middle" fill="#475569" font-size="12" font-family="Inter, sans-serif">2022A</text>
+                  <text x="196" y="202" text-anchor="middle" fill="#475569" font-size="12" font-family="Inter, sans-serif">2023A</text>
+                  <text x="296" y="202" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700" font-family="Inter, sans-serif">2024A</text>
+                  <text x="396" y="202" text-anchor="middle" fill="#2563EB" font-size="12" font-weight="600" font-family="Inter, sans-serif">2025E</text>
+                  <text x="496" y="202" text-anchor="middle" fill="#2563EB" font-size="12" font-weight="600" font-family="Inter, sans-serif">2026E</text>
+                </svg>
+              </div>
+
+              <div class="lg:col-span-5 p-gutter-lg rounded-lg border border-outline bg-surface-section flex flex-col justify-between gap-gutter-md">
+                <div class="flex flex-col gap-3">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                      <span class="material-symbols-outlined text-primary">auto_awesome</span>
+                      <h3 class="font-title text-title-md text-on-surface">AI 기업분석 요약</h3>
+                    </div>
+                    <span class="font-label text-label-sm text-on-surface-subtle">예시 요약</span>
+                  </div>
+                  <div class="grid grid-cols-1 gap-2.5 font-body text-body-sm text-on-surface-muted">
+                    <div class="p-3 rounded-md bg-surface border border-outline"><strong class="text-primary">성장성 분석</strong> · HBM 및 데이터센터향 메모리 수요 반등</div>
+                    <div class="p-3 rounded-md bg-surface border border-outline"><strong class="text-on-emerald-soft">수익성 분석</strong> · 메모리 판가 상승으로 영업이익률 10.9% 회복</div>
+                    <div class="p-3 rounded-md bg-surface border border-outline"><strong class="text-on-surface">재무안정성 분석</strong> · 부채비율 26.8%, 풍부한 순현금 보유</div>
+                    <div class="p-3 rounded-md bg-surface border border-outline"><strong class="text-on-error-soft">주요 리스크</strong> · 선단 공정 수율 및 글로벌 IT 수요 둔화 우려</div>
+                  </div>
+                </div>
+                <button type="button" class="w-full inline-flex items-center justify-center gap-2 py-3 rounded-md bg-primary text-on-primary font-label text-label-md hover:opacity-90 transition-colors">
+                  <span>AI 리포트 자세히 보기</span>
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 데이터 신뢰성 영역 -->
+      <section class="bg-surface-section border-y border-outline py-gutter-lg">
+        <div class="max-w-[1200px] mx-auto px-page-margin grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <div class="flex items-center justify-center gap-3 p-3 rounded-md bg-surface border border-outline">
+            <span class="material-symbols-outlined text-primary">verified_user</span>
+            <span class="font-label text-label-md text-on-surface">금융감독원 OpenDART 기반 재무정보</span>
+          </div>
+          <div class="flex items-center justify-center gap-3 p-3 rounded-md bg-surface border border-outline">
+            <span class="material-symbols-outlined text-primary">auto_awesome</span>
+            <span class="font-label text-label-md text-on-surface">Google Gemini 기반 AI 분석</span>
+          </div>
+          <div class="flex items-center justify-center gap-3 p-3 rounded-md bg-surface border border-outline">
+            <span class="material-symbols-outlined text-emerald">domain</span>
+            <span class="font-label text-label-md text-on-surface">국내 상장기업 재무분석 지원</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Features & Benefits Section -->
+      <section id="features" class="bg-surface py-section-lg">
+        <div class="max-w-[1200px] mx-auto px-page-margin">
+          <div class="text-center max-w-2xl mx-auto mb-section-sm">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance mb-gutter-sm">
+              기업분석에 필요한 모든 기능을 한곳에
+            </h2>
+            <p class="font-body text-body-lg text-on-surface-muted">
+              기업 발굴부터 재무분석, 가치평가까지 하나의 플랫폼에서 경험하세요.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+            <article class="group p-gutter-lg rounded-lg bg-surface border border-outline hover:border-primary hover:shadow-lg transition-all duration-card-hover flex flex-col gap-gutter-md">
+              <div class="w-12 h-12 rounded-md bg-primary-soft text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined">bar_chart</span>
+              </div>
+              <div>
+                <h3 class="font-title text-title-md text-on-surface mb-1.5">기업 재무분석</h3>
+                <p class="font-body text-body-md text-on-surface-muted">복잡한 재무제표를 직관적인 차트와 핵심 지표로 확인하세요.</p>
+              </div>
+            </article>
+
+            <article class="group p-gutter-lg rounded-lg bg-surface border border-outline hover:border-primary hover:shadow-lg transition-all duration-card-hover flex flex-col gap-gutter-md">
+              <div class="w-12 h-12 rounded-md bg-primary-soft text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined">filter_alt</span>
+              </div>
+              <div>
+                <h3 class="font-title text-title-md text-on-surface mb-1.5">기업 스크리너</h3>
+                <p class="font-body text-body-md text-on-surface-muted">나만의 재무 조건에 맞는 기업을 발견하세요.</p>
+              </div>
+            </article>
+
+            <article class="group p-gutter-lg rounded-lg bg-surface border border-outline hover:border-primary hover:shadow-lg transition-all duration-card-hover flex flex-col gap-gutter-md">
+              <div class="w-12 h-12 rounded-md bg-primary-soft text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined">compare_arrows</span>
+              </div>
+              <div>
+                <h3 class="font-title text-title-md text-on-surface mb-1.5">경쟁 기업 비교</h3>
+                <p class="font-body text-body-md text-on-surface-muted">최대 4개 기업의 실적과 재무비율을 비교하세요.</p>
+              </div>
+            </article>
+
+            <article class="group p-gutter-lg rounded-lg bg-surface border border-outline hover:border-primary hover:shadow-lg transition-all duration-card-hover flex flex-col gap-gutter-md">
+              <div class="w-12 h-12 rounded-md bg-primary-soft text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined">calculate</span>
+              </div>
+              <div>
+                <h3 class="font-title text-title-md text-on-surface mb-1.5">Financial Modeling</h3>
+                <p class="font-body text-body-md text-on-surface-muted">미래 실적을 직접 추정하고 기업가치를 평가하세요.</p>
+              </div>
+            </article>
+
+            <article class="group p-gutter-lg rounded-lg bg-surface border border-outline hover:border-primary hover:shadow-lg transition-all duration-card-hover flex flex-col gap-gutter-md">
+              <div class="w-12 h-12 rounded-md bg-primary-soft text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined">auto_awesome</span>
+              </div>
+              <div>
+                <h3 class="font-title text-title-md text-on-surface mb-1.5">AI 애널리스트</h3>
+                <p class="font-body text-body-md text-on-surface-muted">AI가 분석한 기업의 성장성과 위험요인을 확인하세요.</p>
+              </div>
+            </article>
+
+            <article class="group p-gutter-lg rounded-lg bg-surface border border-outline hover:border-primary hover:shadow-lg transition-all duration-card-hover flex flex-col gap-gutter-md">
+              <div class="w-12 h-12 rounded-md bg-primary-soft text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined">bookmarks</span>
+              </div>
+              <div>
+                <h3 class="font-title text-title-md text-on-surface mb-1.5">MY 리서치</h3>
+                <p class="font-body text-body-md text-on-surface-muted">관심 기업과 투자 아이디어를 체계적으로 관리하세요.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. 상세 기능 소개 영역 -->
+      <section class="bg-surface-section py-section-lg border-t border-outline">
+        <div class="max-w-[1200px] mx-auto px-page-margin flex flex-col gap-section-lg">
+
+          <!-- 1 -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div class="lg:col-span-5 flex flex-col gap-3">
+              <h3 class="font-headline text-headline-md text-on-surface">재무제표를 더 쉽고, 더 깊게</h3>
+              <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                손익계산서·재무상태표·현금흐름표의 핵심 수치를 직관적인 시각화와 함께 제공하여 재무 건전성과 수익 변화를 빠르게 파악할 수 있습니다.
+              </p>
+            </div>
+            <div class="lg:col-span-7 rounded-lg bg-surface border border-outline shadow-md p-gutter-lg">
+              <div class="flex justify-between items-center mb-3">
+                <span class="font-title text-title-md text-on-surface">연간 재무제표 요약 (예시)</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-surface-muted font-label text-label-sm text-on-surface-muted">단위: 조원</span>
+              </div>
+              <table class="w-full text-left border-collapse font-body text-body-sm tabular-nums">
+                <thead>
+                  <tr class="border-b border-outline text-on-surface-subtle">
+                    <th class="py-2">계정과목</th>
+                    <th class="py-2 text-right">2022A</th>
+                    <th class="py-2 text-right">2023A</th>
+                    <th class="py-2 text-right text-primary">2024A</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outline">
+                  <tr><td class="py-2.5 font-label">매출액</td><td class="py-2.5 text-right">302.2</td><td class="py-2.5 text-right">258.9</td><td class="py-2.5 text-right font-label">300.9</td></tr>
+                  <tr><td class="py-2.5 font-label">영업이익</td><td class="py-2.5 text-right">43.4</td><td class="py-2.5 text-right">6.6</td><td class="py-2.5 text-right font-label">32.7</td></tr>
+                  <tr><td class="py-2.5 font-label">영업이익률</td><td class="py-2.5 text-right">14.4%</td><td class="py-2.5 text-right">2.5%</td><td class="py-2.5 text-right font-label text-on-emerald-soft">10.9%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 2 -->
+          <div id="compare" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div class="lg:col-span-7 order-2 lg:order-1 rounded-lg bg-surface border border-outline shadow-md p-gutter-lg">
+              <div class="flex justify-between items-center mb-3">
+                <span class="font-title text-title-md text-on-surface">NAVER vs 카카오 비교 대시보드 (예시)</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="p-gutter-md rounded-md bg-primary-soft/50 border border-primary/20">
+                  <p class="font-title text-title-md text-on-surface mb-2">NAVER <span class="font-metric text-body-sm text-on-surface-muted">035420</span></p>
+                  <div class="flex flex-col gap-1.5 font-body text-body-sm tabular-nums">
+                    <div class="flex justify-between"><span class="text-on-surface-muted">영업이익률</span><strong class="text-primary">18.4%</strong></div>
+                    <div class="flex justify-between"><span class="text-on-surface-muted">ROE</span><strong>7.8%</strong></div>
+                    <div class="flex justify-between"><span class="text-on-surface-muted">PER</span><strong>18.6x</strong></div>
+                  </div>
+                </div>
+                <div class="p-gutter-md rounded-md bg-surface-section border border-outline">
+                  <p class="font-title text-title-md text-on-surface mb-2">카카오 <span class="font-metric text-body-sm text-on-surface-subtle">035720</span></p>
+                  <div class="flex flex-col gap-1.5 font-body text-body-sm tabular-nums">
+                    <div class="flex justify-between"><span class="text-on-surface-muted">영업이익률</span><strong>6.1%</strong></div>
+                    <div class="flex justify-between"><span class="text-on-surface-muted">ROE</span><strong>3.2%</strong></div>
+                    <div class="flex justify-between"><span class="text-on-surface-muted">PER</span><strong>34.2x</strong></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="lg:col-span-5 order-1 lg:order-2 flex flex-col gap-3">
+              <h3 class="font-headline text-headline-md text-on-surface">경쟁 기업의 차이를 한눈에</h3>
+              <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                NAVER와 카카오 등 동종 업계 기업들의 실적과 재무비율을 나란히 비교하여 상대적 경쟁력과 밸류에이션 매력을 확인하세요.
+              </p>
+            </div>
+          </div>
+
+          <!-- 3 -->
+          <div id="modeling" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div class="lg:col-span-5 flex flex-col gap-3">
+              <h3 class="font-headline text-headline-md text-on-surface">나만의 가정으로 미래 가치를 계산하세요</h3>
+              <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                매출 성장률, 영업이익률, 순이익률과 목표 PER을 입력하면 2023A~2028E 재무 추정과 함께 예상 EPS, 추정 주가가 자동으로 계산됩니다.
+              </p>
+            </div>
+            <div class="lg:col-span-7 rounded-lg bg-surface border border-outline shadow-md p-gutter-lg flex flex-col gap-4">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="p-3 rounded-md bg-surface-section border border-outline"><span class="font-body text-body-sm text-on-surface-muted">매출 성장률</span><p class="font-metric text-metric-md text-primary tabular-nums">8.5%</p></div>
+                <div class="p-3 rounded-md bg-surface-section border border-outline"><span class="font-body text-body-sm text-on-surface-muted">영업이익률</span><p class="font-metric text-metric-md text-primary tabular-nums">14.0%</p></div>
+                <div class="p-3 rounded-md bg-surface-section border border-outline"><span class="font-body text-body-sm text-on-surface-muted">순이익률</span><p class="font-metric text-metric-md text-primary tabular-nums">11.2%</p></div>
+                <div class="p-3 rounded-md bg-surface-section border border-outline"><span class="font-body text-body-sm text-on-surface-muted">목표 PER</span><p class="font-metric text-metric-md text-primary tabular-nums">15.0x</p></div>
+              </div>
+              <div class="grid grid-cols-2 gap-4 p-3.5 rounded-md bg-primary-soft border border-primary/20 tabular-nums">
+                <div><span class="font-body text-body-sm text-on-primary-soft">예상 EPS (2028E)</span><p class="font-metric text-metric-lg text-on-primary-soft">6,420원</p></div>
+                <div><span class="font-body text-body-sm text-on-primary-soft">추정 주가 (예시)</span><p class="font-metric text-metric-lg text-primary">96,300원</p></div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse font-body text-body-sm tabular-nums">
+                  <thead>
+                    <tr class="border-b border-outline text-on-surface-subtle">
+                      <th class="py-1.5">추정 (조원)</th>
+                      <th class="py-1.5 text-right">2023A</th>
+                      <th class="py-1.5 text-right">2024A</th>
+                      <th class="py-1.5 text-right text-primary">2025E</th>
+                      <th class="py-1.5 text-right text-primary">2026E</th>
+                      <th class="py-1.5 text-right text-primary">2027E</th>
+                      <th class="py-1.5 text-right text-primary">2028E</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-outline">
+                    <tr><td class="py-1.5">매출액</td><td class="py-1.5 text-right">258.9</td><td class="py-1.5 text-right">300.9</td><td class="py-1.5 text-right">326.5</td><td class="py-1.5 text-right">354.2</td><td class="py-1.5 text-right">384.3</td><td class="py-1.5 text-right font-label">417.0</td></tr>
+                    <tr><td class="py-1.5">영업이익</td><td class="py-1.5 text-right">6.6</td><td class="py-1.5 text-right">32.7</td><td class="py-1.5 text-right">40.8</td><td class="py-1.5 text-right">46.0</td><td class="py-1.5 text-right">51.9</td><td class="py-1.5 text-right font-label">58.4</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 -->
+          <div id="ai-analyst" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div class="lg:col-span-7 order-2 lg:order-1 rounded-lg bg-surface border border-outline shadow-md p-gutter-lg">
+              <div class="flex items-center justify-between pb-3 mb-3 border-b border-outline">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-primary">auto_awesome</span>
+                  <span class="font-title text-title-md text-on-surface">AI 분석 리포트 (예시)</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-soft text-on-emerald-soft font-label text-label-sm">OpenDART 기반</span>
+              </div>
+              <div class="flex flex-col gap-2.5 font-body text-body-sm text-on-surface-muted">
+                <p class="p-3 rounded-md bg-surface-section border border-outline"><strong class="text-on-surface">성장성 &amp; 수익성:</strong> 주력 사업의 마진 개선과 잉여현금흐름(FCF) 흑자 전환이 확인됩니다.</p>
+                <p class="p-3 rounded-md bg-surface-section border border-outline"><strong class="text-on-surface">체크포인트:</strong> 재고자산 회전율 추이와 차기 분기 설비투자 가이던스 변화를 주의 깊게 살펴보세요.</p>
+              </div>
+            </div>
+            <div class="lg:col-span-5 order-1 lg:order-2 flex flex-col gap-3">
+              <h3 class="font-headline text-headline-md text-on-surface">나만의 AI 애널리스트</h3>
+              <p class="font-body text-body-md text-on-surface-muted text-pretty">
+                재무 데이터 기반의 객관적 AI 분석 리포트로 기업의 강점과 잠재 리스크를 빠르게 파악하고 리서치 효율을 높이세요.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- 7. FAQ Section -->
+      <section class="bg-surface py-section-lg border-t border-outline">
+        <div class="max-w-3xl mx-auto px-page-margin">
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-center mb-section-sm">자주 묻는 질문</h2>
+          <div class="flex flex-col gap-gutter-sm">
+            <details name="faq-group-c" open class="group rounded-md border border-outline bg-surface open:border-primary/40">
+              <summary class="flex items-center justify-between gap-4 px-gutter-lg py-5 cursor-pointer list-none font-title text-title-md text-on-surface">
+                <span>FIN:SIGHT는 어떤 서비스인가요?</span>
+                <span class="material-symbols-outlined text-on-surface-muted group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="px-gutter-lg pb-5 font-body text-body-md text-on-surface-muted">금융감독원 OpenDART의 실제 기업 재무정보와 생성형 AI를 활용하여 기업분석, 경쟁 기업 비교, 미래 실적 추정, 기업가치 평가를 지원하는 금융 리서치 플랫폼입니다.</div>
+            </details>
+            <details name="faq-group-c" class="group rounded-md border border-outline bg-surface open:border-primary/40">
+              <summary class="flex items-center justify-between gap-4 px-gutter-lg py-5 cursor-pointer list-none font-title text-title-md text-on-surface">
+                <span>기업 재무정보는 어디에서 제공되나요?</span>
+                <span class="material-symbols-outlined text-on-surface-muted group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="px-gutter-lg pb-5 font-body text-body-md text-on-surface-muted">금융감독원 전자공시시스템(OpenDART)의 공식 데이터를 기반으로 제공됩니다.</div>
+            </details>
+            <details name="faq-group-c" class="group rounded-md border border-outline bg-surface open:border-primary/40">
+              <summary class="flex items-center justify-between gap-4 px-gutter-lg py-5 cursor-pointer list-none font-title text-title-md text-on-surface">
+                <span>기업가치는 어떻게 계산하나요?</span>
+                <span class="material-symbols-outlined text-on-surface-muted group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="px-gutter-lg pb-5 font-body text-body-md text-on-surface-muted">Financial Modeling 도구에서 매출 성장률, 이익률, 목표 PER을 입력하면 예상 EPS와 추정 적정 주가를 계산할 수 있습니다.</div>
+            </details>
+            <details name="faq-group-c" class="group rounded-md border border-outline bg-surface open:border-primary/40">
+              <summary class="flex items-center justify-between gap-4 px-gutter-lg py-5 cursor-pointer list-none font-title text-title-md text-on-surface">
+                <span>AI 기업분석은 어떻게 이루어지나요?</span>
+                <span class="material-symbols-outlined text-on-surface-muted group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="px-gutter-lg pb-5 font-body text-body-md text-on-surface-muted">OpenDART 재무 데이터를 바탕으로 Google Gemini가 성장성, 수익성, 재무안정성 및 주요 리스크를 요약 제공합니다.</div>
+            </details>
+            <details name="faq-group-c" class="group rounded-md border border-outline bg-surface open:border-primary/40">
+              <summary class="flex items-center justify-between gap-4 px-gutter-lg py-5 cursor-pointer list-none font-title text-title-md text-on-surface">
+                <span>관심 기업과 분석 결과를 저장할 수 있나요?</span>
+                <span class="material-symbols-outlined text-on-surface-muted group-open:rotate-180 transition-transform" aria-hidden="true">expand_more</span>
+              </summary>
+              <div class="px-gutter-lg pb-5 font-body text-body-md text-on-surface-muted">Google 로그인 후 관심 기업과 가치평가 결과를 MY 리서치 공간에 저장하고 관리할 수 있습니다.</div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Final CTA Section -->
+      <section class="bg-secondary text-on-secondary py-section-lg">
+        <div class="max-w-[1200px] mx-auto px-page-margin text-center flex flex-col items-center gap-gutter-md">
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-secondary text-balance">
+            당신의 첫 번째 기업 리서치를 시작하세요.
+          </h2>
+          <p class="font-body text-body-lg text-outline-strong text-pretty mb-gutter-sm">
+            기업의 숫자 속에서 새로운 가능성을 발견해 보세요.
+          </p>
+          <a href="#hero-search-c" class="inline-flex items-center justify-center px-gutter-xl py-3.5 rounded-md bg-primary text-on-primary font-label text-label-lg hover:opacity-90 transition-colors">
+            기업분석 시작하기
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- 9. Footer -->
+    <footer class="bg-surface border-t border-outline py-section-sm">
+      <div class="max-w-[1200px] mx-auto px-page-margin flex flex-col gap-gutter-lg">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+          <span class="font-metric text-title-md tracking-tight"><span class="text-secondary">FIN:</span><span class="text-primary">SIGHT</span></span>
+          <div class="flex flex-wrap items-center gap-gutter-lg font-body text-body-sm text-on-surface-muted">
+            <a href="#features" class="hover:text-on-surface">서비스 소개</a>
+            <a href="#" class="hover:text-on-surface">이용약관</a>
+            <a href="#" class="hover:text-on-surface">개인정보처리방침</a>
+          </div>
+        </div>
+        <div class="pt-gutter-md border-t border-outline flex flex-col md:flex-row md:items-center justify-between gap-gutter-sm font-body text-body-sm text-on-surface-subtle">
+          <span>데이터 출처: 금융감독원 OpenDART · 투자 판단에 대한 책임은 이용자 본인에게 있습니다.</span>
+          <span>Copyright © 2026 FIN:SIGHT. All rights reserved.</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+
+</body></html>
